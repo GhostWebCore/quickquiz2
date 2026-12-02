@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="description" content="Quick Quiz administrator dashboard.">
+  <title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/faculty.css">
+  <link rel="stylesheet" href="/assets/css/app-responsive.css">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=13">
+  <script src="/assets/js/session-activity.js" defer></script>
+</head>
+<body class="admin-page" data-csrf-token="<%= csrfToken %>">
+  <a class="skip-link" href="#admin-content">Skip to dashboard content</a>
+  <header class="faculty-topbar">
+    <div class="faculty-topbar-inner">
+      <a href="/admin/dashboard" class="faculty-brand app-image-brand" aria-label="Quick Quiz admin dashboard">
+        <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+      </a>
+      <div class="faculty-user-area">
+        <div class="faculty-user-meta">
+          <span class="faculty-avatar" aria-hidden="true"><%= `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() %></span>
+          <span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">&#183;</span> Administrator</span></span>
+        </div>
+        <form action="/logout" method="post" class="logout-form">
+          <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+          <button class="logout-button" type="submit"><span aria-hidden="true">&#8618;</span> Log out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  <div class="admin-layout">
+    <aside class="admin-sidebar" aria-label="Administrator navigation">
+      <p class="admin-sidebar-label">WORKSPACE</p>
+      <nav class="admin-nav">
+        <a class="admin-nav-link is-active" href="/admin/dashboard" aria-current="page"><span aria-hidden="true">&#8962;</span> Dashboard</a>
+        <a class="admin-nav-link" href="/user_page"><span aria-hidden="true">&#9817;</span> Users</a>
+        <a class="admin-nav-link" href="/admin/settings"><span aria-hidden="true">&#9881;</span> Settings</a>
+      </nav>
+      <div class="admin-sidebar-note"><span class="admin-secure-dot" aria-hidden="true"></span><span>Protected administrator session</span></div>
+    </aside>
+    <main class="admin-main" id="admin-content">
+      <section class="admin-heading" id="overview">
+        <div><p class="faculty-eyebrow">ADMINISTRATOR WORKSPACE</p><h1>Dashboard</h1><p>Quick view of users and assessment activity across Quick Quiz.</p></div>
+        <span class="admin-date"><%= new Date().toLocaleDateString('en', { dateStyle: 'long' }) %></span>
+      </section>
+      <section class="admin-stats" aria-label="System summary">
+        <article class="admin-stat"><span>Total users</span><strong><%= stats.totalUsers %></strong><small>All account roles</small></article>
+        <article class="admin-stat"><span>Students</span><strong><%= stats.totalStudents %></strong><small>Student accounts</small></article>
+        <article class="admin-stat"><span>Faculty</span><strong><%= stats.totalFaculty %></strong><small>Assessment authors</small></article>
+        <article class="admin-stat"><span>Parents</span><strong><%= stats.totalParents %></strong><small>Parent accounts</small></article>
+        <article class="admin-stat"><span>Assessments</span><strong><%= stats.totalAssessments %></strong><small><%= stats.publishedAssessments %> published</small></article>
+        <article class="admin-stat"><span>Attempts</span><strong><%= stats.totalAttempts %></strong><small>Student submissions and attempts</small></article>
+      </section>
+      <section class="admin-panel" id="users" aria-labelledby="admin-users-title">
+        <div class="admin-panel-heading"><div><p class="faculty-eyebrow">ACCOUNT ACTIVITY</p><h2 id="admin-users-title">Recently created users</h2></div><span><%= recentUsers.length %> shown</span></div>
+        <% if (recentUsers.length) { %>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Created</th></tr></thead><tbody>
+            <% recentUsers.forEach((entry) => { %><tr><td><strong><%= entry.lastName %>, <%= entry.firstName %><%= entry.middleName ? ` ${entry.middleName}` : '' %></strong></td><td><%= entry.email %></td><td><span class="admin-role"><%= entry.role === 'admin' ? 'Administrator' : entry.role[0].toUpperCase() + entry.role.slice(1) %></span></td><td><%= new Date(entry.createdAt).toLocaleDateString() %></td></tr><% }) %>
+          </tbody></table></div>
+        <% } else { %><p class="admin-empty">No user accounts yet.</p><% } %>
+      </section>
+      <section class="admin-panel" id="assessments" aria-labelledby="admin-assessments-title">
+        <div class="admin-panel-heading"><div><p class="faculty-eyebrow">ASSESSMENT ACTIVITY</p><h2 id="admin-assessments-title">Recently created assessments</h2></div><span><%= recentAssessments.length %> shown</span></div>
+        <% if (recentAssessments.length) { %>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th scope="col">Assessment</th><th scope="col">Type</th><th scope="col">Faculty</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead><tbody>
+            <% recentAssessments.forEach((entry) => { %><tr><td><strong><%= entry.name %></strong></td><td><%= entry.type %></td><td><%= entry.facultyFirstName ? `${entry.facultyFirstName} ${entry.facultyLastName}` : 'Unassigned' %></td><td><span class="admin-status"><%= entry.status %></span></td><td><%= new Date(entry.createdAt).toLocaleDateString() %></td></tr><% }) %>
+          </tbody></table></div>
+        <% } else { %><p class="admin-empty">No assessments have been created yet.</p><% } %>
+      </section>
+    </main>
+  </div>
+  <%- include('../partials/footer') %>
+</body>
+</html>

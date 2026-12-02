@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/faculty.css">
+  <link rel="stylesheet" href="/assets/css/view-response.css">
+  <link rel="stylesheet" href="/assets/css/app-responsive.css">
+  <script src="/assets/js/session-activity.js" defer></script>
+</head>
+<body class="faculty-page response-page">
+  <a class="skip-link" href="#main-content">Skip to your score</a>
+  <header class="faculty-topbar">
+    <div class="faculty-topbar-inner">
+      <a href="/student_page" class="faculty-brand app-image-brand" aria-label="Quick Quiz student home"><img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz"></a>
+      <div class="faculty-user-area">
+        <div class="faculty-user-meta"><span class="faculty-avatar" aria-hidden="true"><%= (user.firstName[0] + user.lastName[0]).toUpperCase() %></span><span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">·</span> Student</span></span></div>
+        <%- include('../partials/account-settings-link') %>
+        <form action="/logout" method="post" class="logout-form"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit"><span aria-hidden="true">↪</span> Log out</button></form>
+      </div>
+    </div>
+  </header>
+  <main class="faculty-main response-main score-main" id="main-content">
+    <a class="response-back" href="/student_page">← Back to my assessments</a>
+    <section class="response-score-card">
+      <div><p class="faculty-eyebrow">ASSESSMENT SCORE</p><h1><%= assessment.assessment_name %></h1><p class="faculty-lede"><%= assessment.assessment_type %> · Submitted <%= assessment.submitted_at ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(assessment.submitted_at)) : '—' %></p></div>
+      <div class="response-score"><span>Your score</span><strong><%= score.earned %> <small>/ <%= score.possible %></small></strong><span>points</span></div>
+    </section>
+    <section class="score-return-note" aria-live="polite">
+      <% if (assessment.results_released_at) { %>
+        <p>Your score has been returned. The faculty has also released your submitted responses and correct answers.</p>
+        <a class="btn btn-primary" href="/view_response/<%= assessment.assessment_id %>">View responses and correct answers</a>
+      <% } else { %>
+        <p>Your score is available. Your submitted responses and correct answers will appear here after the faculty returns them.</p>
+      <% } %>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,16 @@
+'use strict';
+function errorHandler(logger, production) {
+  return (err, req, res, _next) => {
+    logger.error({ err, requestId: req.id }, 'Request failed');
+    if (res.headersSent) return;
+    if (err.code === 'ER_ROW_IS_REFERENCED_1' || err.code === 'ER_ROW_IS_REFERENCED_2') {
+      const message = 'This record still has related records and cannot be deleted.';
+      if (req.path.startsWith('/api/')) return res.status(409).json({ error: message });
+      return res.status(409).type('text/plain').send(message);
+    }
+    const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
+    const message = status >= 500 || production ? 'We could not complete your request. Please try again later.' : 'The request could not be completed.';
+    res.status(status).type('text/plain').send(message);
+  };
+}
+module.exports = { errorHandler };

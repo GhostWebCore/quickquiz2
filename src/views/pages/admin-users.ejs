@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="description" content="Browse Quick Quiz accounts.">
+  <title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/faculty.css">
+  <link rel="stylesheet" href="/assets/css/app-responsive.css">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=12">
+  <script src="/assets/js/session-activity.js" defer></script>
+  <script src="/assets/js/admin-users.js?v=2" defer></script>
+</head>
+<body class="admin-page admin-users-page" data-csrf-token="<%= csrfToken %>">
+  <a class="skip-link" href="#admin-content">Skip to users</a>
+  <header class="faculty-topbar">
+    <div class="faculty-topbar-inner">
+      <a href="/admin/dashboard" class="faculty-brand app-image-brand" aria-label="Quick Quiz admin dashboard">
+        <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+      </a>
+      <div class="faculty-user-area">
+        <div class="faculty-user-meta">
+          <span class="faculty-avatar" aria-hidden="true"><%= `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() %></span>
+          <span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">&#183;</span> Administrator</span></span>
+        </div>
+        <form action="/logout" method="post" class="logout-form">
+          <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+          <button class="logout-button" type="submit"><span aria-hidden="true">&#8618;</span> Log out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  <div class="admin-layout">
+    <aside class="admin-sidebar" aria-label="Administrator navigation">
+      <p class="admin-sidebar-label">WORKSPACE</p>
+      <nav class="admin-nav">
+        <a class="admin-nav-link" href="/admin/dashboard"><span aria-hidden="true">&#8962;</span> Dashboard</a>
+        <a class="admin-nav-link is-active" href="/user_page" aria-current="page"><span aria-hidden="true">&#9817;</span> Users</a>
+        <a class="admin-nav-link" href="/admin/settings"><span aria-hidden="true">&#9881;</span> Settings</a>
+      </nav>
+      <div class="admin-sidebar-note"><span class="admin-secure-dot" aria-hidden="true"></span><span>Protected administrator session</span></div>
+    </aside>
+    <main class="admin-main" id="admin-content">
+      <section class="admin-heading">
+        <div><p class="faculty-eyebrow">ACCOUNT MANAGEMENT</p><h1>Users</h1><p>Browse student, parent, and faculty accounts.</p></div>
+        <div class="admin-heading-actions">
+          <button class="btn btn-primary admin-add-user-button" type="button" data-open-user-dialog>Add user</button>
+          <div class="admin-data-actions">
+            <button class="btn btn-ghost admin-import-button" type="button" data-open-import-dialog>Import CSV</button>
+            <a class="btn btn-ghost admin-export-button" href="/admin/users/export?q=<%= encodeURIComponent(search) %>&amp;sort=<%= sort %>&amp;dir=<%= direction %>">Export Excel (.xlsx)</a>
+          </div>
+          <span class="admin-date"><%= totalRecords %> accounts</span>
+        </div>
+      </section>
+      <% if (actionFeedback?.type === 'notice') { %><p class="admin-action-notice <%= actionFeedback.isError ? 'is-error' : '' %>" role="status"><%= actionFeedback.message %></p><% } %>
+      <section class="admin-panel" aria-labelledby="users-title">
+        <div class="admin-users-toolbar">
+          <div><p class="faculty-eyebrow">QUICK QUIZ ACCOUNTS</p><h2 id="users-title">User directory</h2></div>
+          <form class="admin-user-search" action="/user_page" method="get" role="search">
+            <label for="user-search">Search users</label>
+            <input type="hidden" name="sort" value="<%= sort %>">
+            <input type="hidden" name="dir" value="<%= direction %>">
+            <div class="admin-search-control"><input id="user-search" name="q" type="search" maxlength="100" value="<%= search %>" placeholder="Name, email, student ID, or role" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></div>
+          </form>
+        </div>
+        <% if (users.length) { %>
+          <% const sortHref = (key) => `/user_page?q=${encodeURIComponent(search)}&sort=${key}&dir=${sort === key && direction === 'asc' ? 'desc' : 'asc'}`; %>
+          <div class="admin-table-wrap"><table class="admin-table admin-users-table"><thead><tr>
+            <th scope="col" aria-sort="<%= sort === 'name' ? (direction === 'asc' ? 'ascending' : 'descending') : 'none' %>"><a class="admin-sort-link" href="<%= sortHref('name') %>">Name <span aria-hidden="true"><%= sort === 'name' ? (direction === 'asc' ? '↑' : '↓') : '↕' %></span></a></th>
+            <th scope="col" aria-sort="<%= sort === 'studentId' ? (direction === 'asc' ? 'ascending' : 'descending') : 'none' %>"><a class="admin-sort-link" href="<%= sortHref('studentId') %>">Student ID <span aria-hidden="true"><%= sort === 'studentId' ? (direction === 'asc' ? '↑' : '↓') : '↕' %></span></a></th>
+            <th scope="col" aria-sort="<%= sort === 'email' ? (direction === 'asc' ? 'ascending' : 'descending') : 'none' %>"><a class="admin-sort-link" href="<%= sortHref('email') %>">Email <span aria-hidden="true"><%= sort === 'email' ? (direction === 'asc' ? '↑' : '↓') : '↕' %></span></a></th>
+            <th scope="col" aria-sort="<%= sort === 'role' ? (direction === 'asc' ? 'ascending' : 'descending') : 'none' %>"><a class="admin-sort-link" href="<%= sortHref('role') %>">Role <span aria-hidden="true"><%= sort === 'role' ? (direction === 'asc' ? '↑' : '↓') : '↕' %></span></a></th>
+            <th scope="col" aria-sort="<%= sort === 'createdAt' ? (direction === 'asc' ? 'ascending' : 'descending') : 'none' %>"><a class="admin-sort-link" href="<%= sortHref('createdAt') %>">Date created <span aria-hidden="true"><%= sort === 'createdAt' ? (direction === 'asc' ? '↑' : '↓') : '↕' %></span></a></th><th scope="col">Action</th>
+          </tr></thead><tbody>
+            <% users.forEach((entry) => { %><tr>
+              <td><strong><%= entry.lastName %>, <%= entry.firstName %><%= entry.middleName ? ` ${entry.middleName}` : '' %></strong></td><td><%= entry.studentId || '—' %></td><td><%= entry.email %></td><td><span class="admin-role"><%= entry.role[0].toUpperCase() + entry.role.slice(1) %></span></td><td><%= new Date(entry.createdAt).toLocaleDateString() %></td>
+              <td><div class="admin-row-actions"><button class="admin-action-button" type="button" data-edit-user data-user-id="<%= entry.accountId %>" data-first-name="<%= entry.firstName %>" data-middle-name="<%= entry.middleName || '' %>" data-last-name="<%= entry.lastName %>" data-email="<%= entry.email %>" data-role="<%= entry.role %>" data-student-id="<%= entry.studentId || '' %>" data-birthday="<%= entry.birthday || '' %>" data-contact="<%= entry.contact || '' %>">Edit</button><button class="admin-action-button" type="button" data-reset-user data-user-id="<%= entry.accountId %>" data-user-name="<%= entry.firstName %> <%= entry.lastName %>">Reset password</button><button class="admin-action-button is-danger" type="button" data-delete-user data-user-id="<%= entry.accountId %>" data-user-name="<%= entry.firstName %> <%= entry.lastName %>">Delete</button></div></td>
+            </tr><% }) %>
+          </tbody></table></div>
+        <% } else { %><p class="admin-empty"><%= search ? 'No accounts match your search.' : 'No accounts have been created yet.' %></p><% } %>
+        <nav class="admin-pagination" aria-label="User list pages">
+          <span>Showing <%= totalRecords ? ((currentPage - 1) * pageSize) + 1 : 0 %>–<%= Math.min(currentPage * pageSize, totalRecords) %> of <%= totalRecords %></span>
+          <div class="admin-pagination-actions">
+            <% if (currentPage > 1) { %><a class="btn btn-ghost" href="/user_page?page=<%= currentPage - 1 %>&amp;q=<%= encodeURIComponent(search) %>&amp;sort=<%= sort %>&amp;dir=<%= direction %>" rel="prev">Previous</a><% } else { %><span class="btn btn-ghost is-disabled" aria-disabled="true">Previous</span><% } %>
+            <span class="admin-page-count">Page <%= currentPage %> of <%= totalPages %></span>
+            <% if (currentPage < totalPages) { %><a class="btn btn-ghost" href="/user_page?page=<%= currentPage + 1 %>&amp;q=<%= encodeURIComponent(search) %>&amp;sort=<%= sort %>&amp;dir=<%= direction %>" rel="next">Next</a><% } else { %><span class="btn btn-ghost is-disabled" aria-disabled="true">Next</span><% } %>
+          </div>
+        </nav>
+      </section>
+    </main>
+  </div>
+  <dialog class="assessment-dialog admin-user-dialog" id="admin-user-dialog" aria-labelledby="admin-user-dialog-title" data-auto-open="<%= createFeedback ? 'true' : 'false' %>">
+    <% if (createFeedback?.created) { %>
+      <div class="assessment-form admin-user-modal-content">
+        <p class="faculty-eyebrow">ACCOUNT CREATED</p>
+        <h2 id="admin-user-dialog-title">User account is ready</h2>
+        <p class="dialog-description">Created <strong><%= createFeedback.created.firstName %> <%= createFeedback.created.lastName %></strong> (<%= createFeedback.created.email %>). Share this configured temporary password with the user. They will be required to change it after their first sign-in.</p>
+        <div class="temporary-password-row"><code id="temporary-password"><%= createFeedback.created.temporaryPassword %></code><button class="btn btn-ghost" type="button" data-copy-password>Copy password</button></div>
+        <p class="temporary-password-feedback" aria-live="polite" data-copy-feedback></p>
+        <div class="dialog-actions"><button class="btn btn-primary" type="button" data-close-user-dialog>Done</button></div>
+      </div>
+    <% } else { %>
+      <form class="assessment-form admin-user-modal-content" action="/admin/users" method="post">
+        <div class="dialog-heading"><div><p class="faculty-eyebrow">ACCOUNT MANAGEMENT</p><h2 id="admin-user-dialog-title">Add a user</h2></div><button class="dialog-close" type="button" aria-label="Close dialog" data-close-user-dialog>&times;</button></div>
+        <p class="dialog-description">Create a student, parent, or faculty account. New accounts use the configured DEFAULT_PASS; the user must change it on first sign-in.</p>
+        <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+        <% if (createFeedback?.errors?.length) { %><div class="admin-user-errors" role="alert"><strong>Check these details:</strong><ul><% createFeedback.errors.forEach((error) => { %><li><%= error %></li><% }) %></ul></div><% } %>
+        <div class="admin-user-form-grid">
+          <label class="admin-user-field"><span>First name</span><input class="form-control" name="firstName" maxlength="100" required autocomplete="given-name" value="<%= createFeedback?.values?.firstName || '' %>"></label>
+          <label class="admin-user-field"><span>Middle name <small>Optional</small></span><input class="form-control" name="middleName" maxlength="100" autocomplete="additional-name" value="<%= createFeedback?.values?.middleName || '' %>"></label>
+          <label class="admin-user-field"><span>Last name</span><input class="form-control" name="lastName" maxlength="100" required autocomplete="family-name" value="<%= createFeedback?.values?.lastName || '' %>"></label>
+          <label class="admin-user-field"><span>Email</span><input class="form-control" type="email" name="email" maxlength="254" required autocomplete="email" value="<%= createFeedback?.values?.email || '' %>"></label>
+          <label class="admin-user-field"><span>Role</span><select class="form-control" name="role" data-user-role required><% const selectedRole = createFeedback?.values?.role || 'student'; %><option value="student" <%= selectedRole === 'student' ? 'selected' : '' %>>Student</option><option value="parent" <%= selectedRole === 'parent' ? 'selected' : '' %>>Parent</option><option value="faculty" <%= selectedRole === 'faculty' ? 'selected' : '' %>>Faculty</option></select></label>
+          <label class="admin-user-field" data-student-id-field><span>Student ID <small>YYYY-NNNN-X</small></span><input class="form-control" name="studentId" maxlength="11" pattern="\d{4}-\d{4}-[A-Za-z]" placeholder="2023-0187-H" autocomplete="off" value="<%= createFeedback?.values?.studentId || '' %>"></label>
+          <label class="admin-user-field"><span>Birthday <small>Optional</small></span><input class="form-control" type="date" name="birthday" value="<%= createFeedback?.values?.birthday || '' %>"></label>
+          <label class="admin-user-field"><span>Contact <small>Optional</small></span><input class="form-control" name="contact" maxlength="30" autocomplete="tel" value="<%= createFeedback?.values?.contact || '' %>"></label>
+        </div>
+        <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-user-dialog>Cancel</button><button class="btn btn-primary" type="submit">Create user</button></div>
+      </form>
+    <% } %>
+  </dialog>
+  <dialog class="assessment-dialog admin-user-dialog" id="admin-user-import-dialog" aria-labelledby="admin-import-dialog-title">
+    <form class="assessment-form admin-user-modal-content" id="admin-user-import-form">
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">BULK ACCOUNT SETUP</p><h2 id="admin-import-dialog-title">Import users from CSV</h2></div><button class="dialog-close" type="button" aria-label="Close dialog" data-close-import-dialog>&times;</button></div>
+      <p class="dialog-description">Upload a CSV with firstName, lastName, email, and role columns. Optional columns are middleName, studentId, birthday, and contact. Students require a studentId.</p>
+      <p class="admin-import-password-note">Each imported user receives the configured DEFAULT_PASS and must change it at first sign-in. Existing or repeated email addresses are skipped.</p>
+      <a class="admin-csv-template" href="/assets/templates/users-import-template.csv" download>Download CSV template</a>
+      <label class="admin-user-field admin-csv-file-label"><span>CSV file</span><input class="form-control" type="file" name="csvFile" accept=".csv,text/csv" required data-csv-file></label>
+      <p class="admin-import-feedback" role="status" aria-live="polite" data-import-feedback></p>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-import-dialog>Cancel</button><button class="btn btn-primary" type="submit" data-submit-import>Import users</button></div>
+    </form>
+  </dialog>
+  <dialog class="assessment-dialog admin-user-dialog" id="admin-user-edit-dialog" aria-labelledby="admin-user-edit-title" data-auto-open="<%= actionFeedback?.type === 'edit-error' ? 'true' : 'false' %>">
+    <form class="assessment-form admin-user-modal-content" action="/admin/users/<%= actionFeedback?.type === 'edit-error' ? actionFeedback.userId : '' %>/edit" method="post" data-edit-user-form>
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">ACCOUNT MANAGEMENT</p><h2 id="admin-user-edit-title">Edit user</h2></div><button class="dialog-close" type="button" aria-label="Close dialog" data-close-admin-dialog>&times;</button></div>
+      <p class="dialog-description">Update the account details. Roles cannot be changed while this account has assessments or student enrollments.</p>
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+      <% if (actionFeedback?.type === 'edit-error') { %><div class="admin-user-errors" role="alert"><ul><% actionFeedback.errors.forEach((error) => { %><li><%= error %></li><% }) %></ul></div><% } %>
+      <div class="admin-user-form-grid">
+        <label class="admin-user-field"><span>First name</span><input class="form-control" name="firstName" maxlength="100" required value="<%= actionFeedback?.type === 'edit-error' ? actionFeedback.values.firstName : '' %>"></label>
+        <label class="admin-user-field"><span>Middle name <small>Optional</small></span><input class="form-control" name="middleName" maxlength="100" value="<%= actionFeedback?.type === 'edit-error' ? actionFeedback.values.middleName : '' %>"></label>
+        <label class="admin-user-field"><span>Last name</span><input class="form-control" name="lastName" maxlength="100" required value="<%= actionFeedback?.type === 'edit-error' ? actionFeedback.values.lastName : '' %>"></label>
+        <label class="admin-user-field"><span>Email</span><input class="form-control" type="email" name="email" maxlength="254" required value="<%= actionFeedback?.type === 'edit-error' ? actionFeedback.values.email : '' %>"></label>
+        <label class="admin-user-field"><span>Role</span><select class="form-control" name="role" data-edit-role><% const editRole = actionFeedback?.type === 'edit-error' ? actionFeedback.values.role : 'student'; %><option value="student" <%= editRole === 'student' ? 'selected' : '' %>>Student</option><option value="parent" <%= editRole === 'parent' ? 'selected' : '' %>>Parent</option><option value="faculty" <%= editRole === 'faculty' ? 'selected' : '' %>>Faculty</option></select></label>
+        <label class="admin-user-field" data-edit-student-id-field><span>Student ID <small>YYYY-NNNN-X</small></span><input class="form-control" name="studentId" maxlength="11" pattern="\d{4}-\d{4}-[A-Za-z]" value="<%= actionFeedback?.type === 'edit-error' ? actionFeedback.values.studentId : '' %>"></label>
+        <label class="admin-user-field"><span>Birthday <small>Optional</small></span><input class="form-control" type="date" name="birthday" value="<%= actionFeedback?.type === 'edit-error' ? actionFeedback.values.birthday : '' %>"></label>
+        <label class="admin-user-field"><span>Contact <small>Optional</small></span><input class="form-control" name="contact" maxlength="30" value="<%= actionFeedback?.type === 'edit-error' ? actionFeedback.values.contact : '' %>"></label>
+      </div>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-admin-dialog>Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog class="assessment-dialog admin-user-dialog" id="admin-user-reset-dialog" aria-labelledby="admin-user-reset-title">
+    <form class="assessment-form admin-user-modal-content" action="" method="post" data-reset-user-form>
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">PASSWORD RESET</p><h2 id="admin-user-reset-title">Reset user password?</h2></div><button class="dialog-close" type="button" aria-label="Close dialog" data-close-admin-dialog>&times;</button></div>
+      <p class="dialog-description">This resets <strong data-reset-user-name></strong> to DEFAULT_PASS. They must change it at their next sign-in.</p>
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-admin-dialog>Cancel</button><button class="btn btn-primary" type="submit">Reset password</button></div>
+    </form>
+  </dialog>
+  <dialog class="assessment-dialog admin-user-dialog" id="admin-user-delete-dialog" aria-labelledby="admin-user-delete-title">
+    <form class="assessment-form admin-user-modal-content" action="" method="post" data-delete-user-form>
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">ACCOUNT MANAGEMENT</p><h2 id="admin-user-delete-title">Delete user?</h2></div><button class="dialog-close" type="button" aria-label="Close dialog" data-close-admin-dialog>&times;</button></div>
+      <p class="dialog-description">Delete <strong data-delete-user-name></strong>? If this account has linked records, deletion will be blocked and a separate force-delete confirmation will be required.</p>
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>"><input type="hidden" name="forceDelete" value="0">
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-admin-dialog>Cancel</button><button class="btn btn-danger" type="submit">Delete account</button></div>
+    </form>
+  </dialog>
+  <dialog class="assessment-dialog admin-user-dialog" id="admin-user-force-delete-dialog" aria-labelledby="admin-user-force-delete-title" data-auto-open="<%= actionFeedback?.type === 'force-delete-confirm' ? 'true' : 'false' %>">
+    <form class="assessment-form admin-user-modal-content" action="/admin/users/<%= actionFeedback?.type === 'force-delete-confirm' ? actionFeedback.userId : '' %>/delete" method="post">
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">PERMANENT DATA DELETION</p><h2 id="admin-user-force-delete-title">Force delete linked records?</h2></div><button class="dialog-close" type="button" aria-label="Close dialog" data-close-admin-dialog>&times;</button></div>
+      <p class="dialog-description">This account belongs to <strong><%= actionFeedback?.type === 'force-delete-confirm' ? actionFeedback.name : '' %></strong> and has linked data:</p>
+      <% if (actionFeedback?.type === 'force-delete-confirm') { %><ul class="admin-delete-impact"><li><strong><%= actionFeedback.impact.assessmentsCreated %></strong> assessments created</li><li><strong><%= actionFeedback.impact.enrollmentsInCreatedAssessments %></strong> enrollments in assessments created by this account</li><li><strong><%= actionFeedback.impact.attemptsInCreatedAssessments %></strong> attempts in assessments created by this account</li><li><strong><%= actionFeedback.impact.studentEnrollments %></strong> enrollments as a student</li><li><strong><%= actionFeedback.impact.studentAttempts %></strong> attempts as a student</li><li>All linked questions, answers, and recorded events will also be erased.</li></ul><% } %>
+      <p class="admin-delete-warning">Force delete permanently erases this linked data. This cannot be undone.</p>
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>"><input type="hidden" name="forceDelete" value="1">
+        <label class="admin-force-confirm"><input type="checkbox" name="confirmForceDelete" value="yes" required data-force-delete-check> I understand and want to permanently delete this user and all linked records.</label>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-admin-dialog>Cancel</button><button class="btn btn-danger" type="submit" disabled data-force-delete-submit>Force delete records</button></div>
+    </form>
+  </dialog>
+  <%- include('../partials/footer') %>
+</body>
+</html>

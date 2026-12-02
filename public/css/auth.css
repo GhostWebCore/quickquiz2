@@ -1,0 +1,19 @@
+.auth-page{min-height:100vh;background:radial-gradient(ellipse at 50% 8%,rgba(255,176,32,.1),transparent 34%),var(--bg)}
+.admin-signin-link{margin-top:15px;text-align:center;font-size:.75rem}.admin-signin-link a{color:#aab5d0;text-decoration:underline;text-decoration-color:rgba(255,176,32,.55);text-underline-offset:3px}.admin-signin-link a:hover{color:#ffd17d}
+.auth-header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07)}
+.back-link{color:var(--muted);font-size:.86rem;text-decoration:none;transition:color .2s ease}.back-link:hover{color:var(--amber)}.back-link span{color:var(--amber);margin-left:5px}
+.auth-main{min-height:calc(100vh - 83px);display:grid;place-items:center;padding:48px 20px 28px}
+.login-card{width:min(100%,456px);padding:clamp(28px,6vw,46px);border:1px solid rgba(255,255,255,.1);border-radius:26px;background:linear-gradient(150deg,rgba(20,29,56,.98),rgba(15,23,48,.98));box-shadow:0 32px 100px rgba(0,0,0,.38)}
+.login-emblem{width:48px;height:48px;display:grid;place-items:center;margin-bottom:25px;border-radius:15px;background:var(--grad);box-shadow:0 9px 25px rgba(255,122,26,.24)}.login-emblem img{width:27px;height:27px}
+.auth-eyebrow{margin:0;color:var(--amber);font-size:.68rem;font-weight:700;letter-spacing:.15em}
+.login-card h1{margin:8px 0 8px;font-size:clamp(2.2rem,7vw,2.8rem);font-weight:800;letter-spacing:-.04em}
+.login-intro{margin:0 0 29px;color:var(--muted);font-size:.96rem}
+.login-field{margin-bottom:18px}.login-field label{display:block;margin-bottom:8px;font-size:.82rem;font-weight:600}
+.password-label{display:flex;align-items:center;justify-content:space-between}.text-button{padding:2px 0;border:0;background:none;color:var(--amber);font:600 .78rem var(--font-body);cursor:pointer}.text-button:hover{color:#ffd06d}
+.login-field input{width:100%;min-height:50px;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);color:var(--text);font:1rem var(--font-body);transition:border-color .2s ease,box-shadow .2s ease}.login-field input::placeholder{color:#74809e}.login-field input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.14)}
+.login-submit{width:100%;min-height:52px;margin-top:7px;justify-content:space-between;padding-inline:20px}.login-status{min-height:22px;margin:12px 0 0;color:#ffc66a;font-size:.83rem}
+.account-note{display:flex;gap:12px;margin-top:21px;padding:15px;border:1px solid rgba(255,176,32,.2);border-radius:14px;background:rgba(255,176,32,.055)}.note-icon{flex:none;width:20px;height:20px;border:1px solid rgba(255,176,32,.6);border-radius:50%;color:var(--amber);text-align:center;font:600 .75rem/18px var(--font-body)}.account-note p{margin:0;color:var(--muted);font-size:.78rem;line-height:1.6}.account-note strong{color:var(--text);font-size:.81rem}
+.login-demo-note{margin:20px 0 0;text-align:center;color:#7f8aa6;font-size:.7rem}.auth-footer{margin:22px 0 0;color:#7f8aa6;text-align:center;font-size:.75rem}
+#password-rules{margin:-8px 0 18px;padding-left:20px;color:var(--muted);font-size:.8rem;line-height:1.7}#password-rules li[data-met="true"]{color:#91e2b2}#password-match{min-height:1.2em;margin:0;color:#ffc66a;font-size:.8rem}
+@media(max-width:480px){.auth-header{height:70px}.auth-main{min-height:calc(100vh - 71px);padding:28px 16px}.login-card{border-radius:21px}.back-link{font-size:.78rem}}
+.admin-signin-link{margin-top:15px;text-align:center;font-size:.75rem}.admin-signin-link a{color:#aab5d0;text-decoration:underline;text-decoration-color:rgba(255,176,32,.55);text-underline-offset:3px}.admin-signin-link a:hover{color:#ffd17d}

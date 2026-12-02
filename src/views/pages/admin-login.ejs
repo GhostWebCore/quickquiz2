@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="description" content="Secure administrator sign in for Quick Quiz.">
+  <title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/faculty.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <link rel="stylesheet" href="/assets/css/app-responsive.css">
+  <script src="/assets/js/login.js" defer></script>
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#admin-login-main">Skip to administrator sign in</a>
+  <header class="faculty-topbar">
+    <div class="faculty-topbar-inner">
+      <a href="/" class="faculty-brand app-image-brand" aria-label="Quick Quiz home">
+        <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+      </a>
+      <a class="back-link" href="/login">User sign in <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </header>
+  <main id="admin-login-main" class="auth-main">
+    <section class="login-card" aria-labelledby="admin-login-title">
+      <div class="login-emblem" aria-hidden="true"><img src="/assets/images/icon.png" alt=""></div>
+      <p class="auth-eyebrow">ADMINISTRATOR ACCESS</p>
+      <h1 id="admin-login-title">Admin sign in.</h1>
+      <p class="login-intro">Sign in with your administrator account to manage Quick Quiz.</p>
+      <% if (expired) { %><p class="login-status" role="status">Your session expired after 15 minutes without activity. Please sign in again.</p><% } %>
+      <% if (error) { %><p class="login-status" role="alert"><%= error %></p><% } %>
+      <form id="login-form" class="login-form" action="/admin/login" method="post">
+        <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+        <div class="login-field">
+          <label for="email">Administrator email</label>
+          <input id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="admin@school.edu" required>
+        </div>
+        <div class="login-field">
+          <div class="password-label"><label for="password">Password</label><button class="text-button" id="password-toggle" type="button" aria-controls="password" aria-pressed="false">Show</button></div>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        </div>
+        <button class="btn btn-primary login-submit" id="login-submit" type="submit">Sign in to admin <span aria-hidden="true">&#8594;</span></button>
+      </form>
+      <div class="account-note"><span class="note-icon" aria-hidden="true">i</span><p><strong>Admin accounts are provisioned securely.</strong><br>Contact your system owner if you need administrator access.</p></div>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

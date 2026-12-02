@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1020">
+  <title><%= title %></title><link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/assets/css/faculty.css"><link rel="stylesheet" href="/assets/css/app-responsive.css"><link rel="stylesheet" href="/assets/css/admin.css?v=14">
+  <script src="/assets/js/session-activity.js" defer></script>
+</head>
+<body class="admin-page" data-csrf-token="<%= csrfToken %>">
+  <a class="skip-link" href="#account-settings-content">Skip to account settings</a>
+  <header class="faculty-topbar"><div class="faculty-topbar-inner">
+    <a href="<%= user.role === 'student' ? '/student_page' : user.role === 'faculty' ? '/faculty_page' : '/parent_page' %>" class="faculty-brand app-image-brand" aria-label="Quick Quiz home"><img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz"></a>
+    <div class="faculty-user-area"><div class="faculty-user-meta"><span class="faculty-avatar" aria-hidden="true"><%= `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() %></span><span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">&#183;</span> <%= user.role[0].toUpperCase() + user.role.slice(1) %></span></span></div><% if (user.role === 'faculty') { %><%- include('../partials/faculty-nav-actions', { active: 'settings' }) %><% } else { %><%- include('../partials/account-settings-link') %><% } %><form action="/logout" method="post" class="logout-form"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit"><span aria-hidden="true">&#8618;</span> Log out</button></form></div>
+  </div></header>
+  <main class="account-settings-main" id="account-settings-content">
+    <section class="admin-heading"><div><p class="faculty-eyebrow">ACCOUNT</p><h1>Settings</h1><p>Update your information, change your password, and review sign-in activity.</p></div></section>
+    <% if (feedback) { %><p class="admin-action-notice <%= feedback.type === 'error' ? 'is-error' : '' %>" role="status"><%= feedback.message %></p><% } %>
+    <section class="admin-panel admin-settings-form-panel" aria-labelledby="account-profile-title"><div class="admin-panel-heading"><div><p class="faculty-eyebrow">PERSONAL DETAILS</p><h2 id="account-profile-title">Profile information</h2></div></div>
+      <form class="admin-settings-form" action="/account/settings/profile" method="post"><input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+        <label class="admin-user-field">First name<input class="form-control" name="firstName" maxlength="100" required autocomplete="given-name" value="<%= account.firstName %>"></label>
+        <label class="admin-user-field">Middle name<input class="form-control" name="middleName" maxlength="100" autocomplete="additional-name" value="<%= account.middleName || '' %>"></label>
+        <label class="admin-user-field">Last name<input class="form-control" name="lastName" maxlength="100" required autocomplete="family-name" value="<%= account.lastName %>"></label>
+        <label class="admin-user-field">Email<input class="form-control" type="email" name="email" maxlength="254" required autocomplete="email" value="<%= account.email %>"></label>
+        <label class="admin-user-field">Birthday<input class="form-control" type="date" name="birthday" value="<%= account.birthday || '' %>"></label>
+        <label class="admin-user-field">Contact number<input class="form-control" name="contact" maxlength="30" autocomplete="tel" value="<%= account.contact || '' %>"></label>
+        <% if (user.role === 'student') { %><label class="admin-user-field">Student ID<input class="form-control" name="studentId" maxlength="11" required value="<%= account.studentId || '' %>"><small>Format: YYYY-NNNN-X</small></label><% } %>
+        <div class="admin-settings-form-actions"><button class="btn btn-primary" type="submit">Save profile</button></div>
+      </form>
+    </section>
+    <section class="admin-panel admin-settings-form-panel" aria-labelledby="account-password-title"><div class="admin-panel-heading"><div><p class="faculty-eyebrow">ACCOUNT SECURITY</p><h2 id="account-password-title">Change password</h2></div></div>
+      <form class="admin-settings-form" action="/account/settings/password" method="post"><input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+        <label class="admin-user-field">Current password<input class="form-control" type="password" name="currentPassword" required autocomplete="current-password"></label>
+        <label class="admin-user-field">New password<input class="form-control" type="password" name="password" minlength="12" maxlength="128" required autocomplete="new-password"><small>At least 12 characters with uppercase, lowercase, number, and symbol.</small></label>
+        <label class="admin-user-field">Confirm new password<input class="form-control" type="password" name="confirmPassword" minlength="12" maxlength="128" required autocomplete="new-password"></label>
+        <div class="admin-settings-form-actions"><button class="btn btn-primary" type="submit">Update password</button></div>
+      </form>
+    </section>
+    <section class="admin-panel" aria-labelledby="account-history-title"><div class="admin-panel-heading"><div><p class="faculty-eyebrow">ACCOUNT SECURITY</p><h2 id="account-history-title">Login history</h2><p class="account-location-note">Locations are approximate and inferred from the sign-in IP address.</p></div><span>Latest <%= loginHistory.length %> sign-ins</span></div>
+      <% if (loginHistory.length) { %><div class="admin-table-wrap"><table class="admin-table admin-login-history"><thead><tr><th scope="col">Date and time</th><th scope="col">Location</th><th scope="col">IP address</th><th scope="col">Device / browser</th></tr></thead><tbody>
+        <% loginHistory.forEach((entry) => { const location = [entry.city, entry.region, entry.country].filter(Boolean).join(', '); %><tr><td><%= new Date(entry.loggedInAt).toLocaleString() %></td><td><%= location || 'Unavailable' %></td><td><%= entry.ipAddress || 'Unknown' %></td><td><%= entry.userAgent || 'Unknown' %></td></tr><% }) %>
+      </tbody></table></div><% } else { %><p class="admin-empty">No sign-ins have been recorded yet.</p><% } %>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

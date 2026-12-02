@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %></title>
+<meta name="description" content="Quick Quiz helps faculty create assessments and students complete them online.">
+<meta name="theme-color" content="#0a1020">
+<link rel="icon" href="/assets/images/icon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/responsive.css">
+<link rel="stylesheet" href="/assets/css/app-responsive.css">
+</head>
+
+<body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap nav">
+    <a href="#home" class="logo app-image-brand" aria-label="Quick Quiz home">
+      <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+
+    <div class="nav-menu" id="navMenu">
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="/login" class="btn btn-ghost">Sign In</a>
+        <a href="/login" class="btn btn-primary">Sign In</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="home" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span class="kicker-dot"></span> ASSESSMENTS FOR CLASSROOMS</p>
+        <h1 id="hero-title">Create assessments. <span>Track student progress.</span></h1>
+        <p>Quick Quiz helps faculty create and schedule quizzes and exams, while students join with an assessment code, complete their attempt, and view results when faculty release them.</p>
+        <div class="hero-actions">
+          <a href="/login" class="btn btn-primary btn-lg">Sign In</a>
+          <a href="#features" class="btn btn-ghost btn-lg">Explore Features</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="/assets/images/faculty-dashboard-preview.svg" alt="Quick Quiz faculty dashboard showing assessment, student, submission, and score summaries with recent activity and assessment performance" width="1440" height="960">
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="features-title">Tools for the complete assessment cycle</h2>
+        <p>Create an assessment, invite students with a code, then review submissions and release results.</p>
+      </div>
+
+      <ul class="features-grid">
+        <li class="card feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+          <h3>Flexible question types</h3>
+          <p>Build sections with multiple choice, true or false, and identification questions. Set points and answer keys for each question.</p>
+        </li>
+        <li class="card feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+          <h3>Assessment scheduling</h3>
+          <p>Set assessment dates, optional start times, and a duration. Quick Quiz updates scheduled assessments as they open and close.</p>
+        </li>
+        <li class="card feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></div>
+          <h3>Scored submissions</h3>
+          <p>Submitted attempts are scored against the answer keys. Faculty can review scores and responses before releasing results to students.</p>
+        </li>
+        <li class="card feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
+          <h3>Organized assessment content</h3>
+          <p>Arrange questions into sections, set their order, and update assessment content from the faculty workspace.</p>
+        </li>
+        <li class="card feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <h3>Faculty overview</h3>
+          <p>See enrollment and submission totals, completion rate, average scores, recent activity, and submission trends.</p>
+        </li>
+        <li class="card feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></div>
+          <h3>Student assessment history</h3>
+          <p>Review enrolled students, attempt status, submitted scores, and responses for each of your assessments.</p>
+        </li>
+        <li class="card feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+          <h3>Code-based enrollment</h3>
+          <p>Students enter the assessment code shared by faculty to find and enroll in the correct quiz or exam.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- USER TYPES (About) -->
+  <section class="users" id="about" aria-labelledby="users-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="users-title">Designed around faculty, students, and administrators</h2>
+        <p>Each account has access to the tools for its role. Administrators manage accounts, faculty manage assessments, and students complete assigned work.</p>
+      </div>
+
+      <div class="users-grid">
+        <article class="card user-card">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg></div>
+          <h3>Students</h3>
+          <p>Join an assessment and complete it online.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Take quizzes and examinations</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Review scores and feedback after release</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Check whether an attempt is ongoing or submitted</li>
+          </ul>
+          <a href="/login" class="btn btn-ghost">Student sign in</a>
+        </article>
+
+        <article class="card user-card">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.4c2.9.2 5.5 2.3 5.5 5.6"/></svg></div>
+          <h3>Faculty</h3>
+          <p>Create assessments and follow student submissions.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Create and schedule quizzes and exams</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Review student attempts and scores</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Release results when ready</li>
+          </ul>
+          <a href="/login" class="btn btn-ghost">Faculty sign in</a>
+        </article>
+
+        <article class="card user-card">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <h3>Administrators</h3>
+          <p>Create assessments and follow student submissions.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Create and manage user accounts</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Import or export account lists</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Review platform activity</li>
+          </ul>
+          <a href="/admin/login" class="btn btn-ghost">Administrator sign in</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-title">How Quick Quiz works</h2>
+        <p>Faculty set up an assessment, students complete it, then faculty review and release the results.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-num" aria-hidden="true"></div>
+          <div><h3><span class="sr-only">Step 1: </span>Build</h3><p>Create an assessment, organize questions into sections, and set question points and answer keys.</p></div>
+        </li>
+        <li class="step">
+          <div class="step-num" aria-hidden="true"></div>
+          <div><h3><span class="sr-only">Step 2: </span>Schedule and share</h3><p>Choose the assessment dates and optional timing, then share its code with students.</p></div>
+        </li>
+        <li class="step">
+          <div class="step-num" aria-hidden="true"></div>
+          <div><h3><span class="sr-only">Step 3: </span>Complete</h3><p>Students sign in, enter the code, enroll, and submit their assessment attempt.</p></div>
+        </li>
+        <li class="step">
+          <div class="step-num" aria-hidden="true"></div>
+          <div><h3><span class="sr-only">Step 4: </span>Review results</h3><p>Faculty review student progress and scores, then release results for students to view.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="get-started" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="cta-box">
+        <h2 id="cta-title">Ready to use Quick Quiz?</h2>
+        <p>Accounts are provided by your school administrator. Sign in to open your student, faculty, or administrator workspace.</p>
+        <a href="/login" class="btn btn-dark btn-lg">Sign In</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#home" class="logo app-image-brand" aria-label="Quick Quiz home">
+          <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+        </a>
+        <p>An assessment platform for faculty to create quizzes and exams, and for students to complete and review released results.</p>
+      </div>
+      <div class="foot-cols">
+        <nav aria-label="Footer navigation">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#about">About</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Legal">
+          <h4>Account access</h4>
+          <ul>
+            <li><a href="/login">Student and faculty sign in</a></li>
+            <li><a href="/admin/login">Administrator sign in</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h4>Contact</h4>
+          <p>For account access or platform support, contact your school administrator.</p>
+        </div>
+      </div>
+    </div>
+    <div class="copy">
+      <span>&copy; <span id="year"><%= new Date().getFullYear() %></span> Quick Quiz. All rights reserved.</span>
+      <span>Quick Quiz account access is managed by your school administrator.</span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="infoDialog" aria-labelledby="infoDialogTitle"><h3 id="infoDialogTitle">Information</h3><p class="sub" id="infoDialogText">More information will be available soon.</p><div class="dialog-actions"><button type="button" class="btn btn-ghost" id="infoDialogClose">Close</button></div></dialog>
+<script src="/assets/js/main.js" defer></script>
+</body>
+</html>

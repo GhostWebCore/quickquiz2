@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="description" content="Take your Quick Quiz assessment.">
+  <title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/faculty.css">
+  <link rel="stylesheet" href="/assets/css/take-assessment.css">
+  <link rel="stylesheet" href="/assets/css/app-responsive.css">
+  <script src="/assets/js/session-activity.js" defer></script>
+  <script src="/assets/js/take-assessment.js" defer></script>
+</head>
+<body class="faculty-page take-page" data-csrf-token="<%= csrfToken %>" data-assessment-id="<%= assessment.assessment_id %>">
+  <a class="skip-link" href="#main-content">Skip to assessment</a>
+  <header class="faculty-topbar">
+    <div class="faculty-topbar-inner">
+      <a href="/student_page" class="faculty-brand app-image-brand" aria-label="Quick Quiz student home">
+        <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+      </a>
+      <div class="faculty-user-area">
+        <div class="faculty-user-meta">
+          <span class="faculty-avatar" aria-hidden="true"><%= (user.firstName[0] + user.lastName[0]).toUpperCase() %></span>
+          <span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">·</span> Student</span></span>
+        </div>
+        <%- include('../partials/account-settings-link') %>
+        <form action="/logout" method="post" class="logout-form"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit">Log out</button></form>
+      </div>
+    </div>
+  </header>
+
+  <main class="take-main" id="main-content">
+    <a class="take-back" href="/student_page">← Back to my assessments</a>
+    <section class="take-shell" aria-labelledby="take-title">
+      <div class="take-heading">
+        <div><p class="faculty-eyebrow">ASSESSMENT IN PROGRESS</p><h1 id="take-title"><%= assessment.assessment_name %></h1><p class="faculty-lede" id="take-subtitle"><%= assessment.assessment_type %></p></div>
+        <div class="take-timer" id="take-timer-wrap" hidden aria-live="off"><span class="take-timer-label">TIME LEFT</span><strong id="take-timer">--:--</strong></div>
+      </div>
+      <div class="take-progress-wrap" id="take-progress-wrap" hidden>
+        <div class="take-progress-copy"><span id="take-progress-label">Question 0 of 0</span><span id="take-progress-percent">0%</span></div>
+        <div class="take-progress-track" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="take-progress"><span id="take-progress-fill"></span></div>
+      </div>
+      <div class="take-feedback" id="take-feedback" role="status" aria-live="polite">Loading your assessment…</div>
+      <section class="take-question" id="take-question" hidden aria-live="polite">
+        <div class="take-question-meta"><span id="take-section"></span><span id="take-points"></span></div>
+        <h2 id="take-question-text"></h2>
+        <form id="take-answer-form" class="take-answer-form"></form>
+      </section>
+      <div class="take-actions" id="take-actions" hidden>
+        <button class="btn btn-ghost" id="take-back-question" type="button">← Previous</button>
+        <span class="take-save-state" id="take-save-state" aria-live="polite"></span>
+        <button class="btn btn-ghost" id="take-next-question" type="button">Next →</button>
+        <button class="btn btn-primary" id="take-submit" type="button">Submit assessment</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="take-dialog" id="take-submit-dialog" aria-labelledby="take-submit-title">
+    <div class="take-dialog-content">
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">FINISH ASSESSMENT</p><h2 id="take-submit-title">Submit your answers?</h2></div><button class="dialog-close" type="button" data-close-submit aria-label="Close dialog">×</button></div>
+      <p class="dialog-description" id="take-submit-description">You can’t change your answers after submitting.</p>
+      <p class="take-dialog-error" id="take-submit-error" role="alert"></p>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-submit>Review answers</button><button class="btn btn-primary" id="take-confirm-submit" type="button">Submit assessment</button></div>
+    </div>
+  </dialog>
+  <%- include('../partials/footer') %>
+</body>
+</html>

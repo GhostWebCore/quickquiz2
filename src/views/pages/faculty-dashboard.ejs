@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1020">
+  <meta name="description" content="Faculty overview of assessment activity and student progress."><title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/assets/css/faculty.css?v=3"><link rel="stylesheet" href="/assets/css/app-responsive.css"><link rel="stylesheet" href="/assets/css/faculty-dashboard.css?v=2">
+  <script src="/assets/js/session-activity.js" defer></script>
+</head>
+<body class="faculty-page faculty-dashboard-page" data-csrf-token="<%= csrfToken %>">
+  <a class="skip-link" href="#main-content">Skip to dashboard</a>
+  <header class="faculty-topbar"><div class="faculty-topbar-inner">
+    <a href="/faculty_page" class="faculty-brand app-image-brand" aria-label="Quick Quiz faculty dashboard"><img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz"></a>
+    <div class="faculty-user-area"><div class="faculty-user-meta"><span class="faculty-avatar" aria-hidden="true"><%= (user.firstName[0] + user.lastName[0]).toUpperCase() %></span><span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">&#183;</span> Faculty</span></span></div><%- include('../partials/faculty-nav-actions', { active: 'dashboard' }) %><form action="/logout" method="post" class="logout-form"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit"><span aria-hidden="true">&#8618;</span> Log out</button></form></div>
+  </div></header>
+  <main class="faculty-dashboard-main" id="main-content">
+    <section class="faculty-dashboard-heading"><div><p class="faculty-eyebrow">FACULTY WORKSPACE</p><h1>Dashboard</h1><p>Track your assessments and see how students are progressing.</p></div><a class="btn btn-primary" href="/faculty/assessments">Manage assessments <span aria-hidden="true">&#8594;</span></a></section>
+    <section class="faculty-dashboard-stats" aria-label="Teaching overview">
+      <article class="faculty-dashboard-stat"><span>Assessments</span><strong><%= stats.totalAssessments %></strong><small><%= stats.publishedAssessments %> published · <%= stats.pendingAssessments %> pending</small></article>
+      <article class="faculty-dashboard-stat"><span>Students reached</span><strong><%= stats.totalStudents %></strong><small>Across your assessments</small></article>
+      <article class="faculty-dashboard-stat"><span>Submissions</span><strong><%= stats.submittedAttempts %></strong><small><%= stats.completionRate === null ? 'No submissions yet' : `${stats.completionRate}% completion rate` %></small></article>
+      <article class="faculty-dashboard-stat"><span>Average score</span><strong><%= stats.averageScore === null ? '—' : `${stats.averageScore}%` %></strong><small>Graded submissions</small></article>
+    </section>
+    <div class="faculty-dashboard-columns">
+      <section class="faculty-dashboard-panel" aria-labelledby="trend-title"><div class="faculty-dashboard-panel-heading"><div><p class="faculty-eyebrow">STUDENT PROGRESS</p><h2 id="trend-title">Submission trend</h2></div><span>Last 6 months</span></div>
+        <% if (stats.submittedAttempts) { %><div class="faculty-trend-list"><% submissionTrend.forEach((month) => { %><div class="faculty-trend-row"><span><%= month.label %></span><progress aria-label="<%= month.label %> submissions" value="<%= month.total %>" max="<%= maxSubmissions %>"><%= month.total %></progress><strong><%= month.total %></strong></div><% }) %></div><% } else { %><p class="faculty-dashboard-empty">Submission data will appear here after students complete an assessment.</p><% } %>
+      </section>
+      <section class="faculty-dashboard-panel" aria-labelledby="activity-title"><div class="faculty-dashboard-panel-heading"><div><p class="faculty-eyebrow">LIVE UPDATES</p><h2 id="activity-title">Recent activity</h2></div><span><%= activities.length %> events</span></div>
+        <% if (activities.length) { %><ol class="faculty-activity-list"><% activities.forEach((item) => { %><li><span class="faculty-activity-mark" aria-hidden="true"></span><div><strong><%= item.actor %></strong><span><%= item.activityType.toLowerCase() %> <b><%= item.assessmentName %></b></span><time datetime="<%= new Date(item.activityAt).toISOString() %>"><%= new Date(item.activityAt).toLocaleString() %></time></div></li><% }) %></ol><% } else { %><p class="faculty-dashboard-empty">Create an assessment or enroll students to see activity here.</p><% } %>
+      </section>
+    </div>
+    <section class="faculty-dashboard-panel faculty-performance-panel" aria-labelledby="performance-title"><div class="faculty-dashboard-panel-heading"><div><p class="faculty-eyebrow">ASSESSMENT ANALYSIS</p><h2 id="performance-title">Assessment performance</h2></div><a href="/faculty/assessments">All assessments <span aria-hidden="true">&#8594;</span></a></div>
+      <% if (assessments.length) { %><div class="faculty-dashboard-table-wrap"><table class="faculty-dashboard-table"><thead><tr><th scope="col">Assessment</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Students</th><th scope="col">Submissions</th><th scope="col">Average score</th></tr></thead><tbody><% assessments.forEach((assessment) => { %><tr><td><strong><%= assessment.name %></strong></td><td><%= assessment.type %></td><td><span class="assessment-badge status-<%= assessment.status.toLowerCase() %>"><%= assessment.status.toLowerCase() %></span></td><td><%= assessment.enrolledStudents %></td><td><%= assessment.submittedAttempts %></td><td><%= assessment.averageScore === null ? '—' : `${assessment.averageScore}%` %></td></tr><% }) %></tbody></table></div><% } else { %><p class="faculty-dashboard-empty">You have not created any assessments yet.</p><% } %>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

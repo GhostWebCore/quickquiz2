@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/faculty.css">
+  <link rel="stylesheet" href="/assets/css/assessment-results.css">
+  <link rel="stylesheet" href="/assets/css/app-responsive.css">
+  <script src="/assets/js/session-activity.js" defer></script>
+  <script src="/assets/js/assessment-results.js" defer></script>
+</head>
+<body class="faculty-page results-page" data-assessment-id="<%= assessment.assessment_id %>" data-csrf-token="<%= csrfToken %>">
+  <a class="skip-link" href="#main-content">Skip to student results</a>
+  <header class="faculty-topbar">
+    <div class="faculty-topbar-inner">
+      <a href="/faculty_page" class="faculty-brand app-image-brand" aria-label="Quick Quiz faculty home">
+        <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+      </a>
+      <div class="faculty-user-area">
+        <div class="faculty-user-meta">
+          <span class="faculty-avatar" aria-hidden="true"><%= (user.firstName[0] + user.lastName[0]).toUpperCase() %></span>
+          <span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">·</span> Faculty</span></span>
+        </div>
+        <%- include('../partials/faculty-nav-actions', { active: 'assessments' }) %>
+        <form action="/logout" method="post" class="logout-form"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit"><span aria-hidden="true">↪</span> Log out</button></form>
+      </div>
+    </div>
+  </header>
+  <main class="faculty-main results-main" id="main-content">
+    <a class="questions-back" href="/faculty/assessments">← Back to assessments</a>
+    <div class="results-heading">
+      <div><p class="faculty-eyebrow">ASSESSMENT RESULTS</p><h1><%= assessment.assessment_name %></h1><p class="faculty-lede"><%= assessment.assessment_type %> · Student enrollment and attempt progress</p></div>
+      <div class="results-heading-actions">
+        <button class="btn btn-ghost results-export" id="results-export" type="button" disabled>Download Excel (.xlsx)</button>
+        <button class="btn btn-ghost results-refresh" id="results-refresh" type="button">Refresh results</button>
+      </div>
+    </div>
+    <section class="results-summary" aria-label="Assessment progress summary">
+      <article class="result-stat"><span>Enrolled</span><strong id="count-enrolled">—</strong></article>
+      <article class="result-stat"><span>Ongoing</span><strong id="count-ongoing">—</strong></article>
+      <article class="result-stat"><span>Completed</span><strong id="count-completed">—</strong></article>
+      <article class="result-stat"><span>Not started</span><strong id="count-not-started">—</strong></article>
+    </section>
+    <section class="assessment-panel results-panel" aria-labelledby="results-table-title">
+      <div class="assessment-toolbar results-toolbar"><div class="assessment-list-heading"><h2 id="results-table-title">Enrolled students</h2><span class="assessment-count" id="results-updated"></span></div><label class="assessment-search results-search"><span class="sr-only">Search students</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="student-search" type="search" maxlength="200" placeholder="Search students..." autocomplete="off"></label></div>
+      <p class="results-feedback" id="results-feedback" role="status" aria-live="polite">Loading student results…</p>
+      <div class="results-table-wrap">
+        <table class="results-table"><thead><tr><th scope="col">Student</th><th scope="col">Email</th><th scope="col">Enrolled</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Window blur count</th><th scope="col">Return</th></tr></thead><tbody id="results-rows"></tbody></table>
+      </div>
+    </section>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

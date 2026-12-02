@@ -1,0 +1,24 @@
+[Unit]
+Description=Quick Quiz assessment platform landing page
+After=network.target
+
+[Service]
+Type=simple
+User=quick-quiz
+Group=quick-quiz
+WorkingDirectory=/srv/quick-quiz/current
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/quick-quiz/quick-quiz.env
+ExecStart=/usr/bin/node /srv/quick-quiz/current/src/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

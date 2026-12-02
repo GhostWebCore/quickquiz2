@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1020"><title><%= title %></title><link rel="icon" href="/assets/images/icon.png" type="image/png"><link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/assets/css/faculty.css"><link rel="stylesheet" href="/assets/css/app-responsive.css"></head>
+<body class="role-page" data-csrf-token="<%= csrfToken %>">
+  <header class="faculty-topbar"><div class="faculty-topbar-inner"><a href="/parent_page" class="faculty-brand app-image-brand" aria-label="Quick Quiz parent home"><img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz"></a><div class="faculty-user-area"><div class="faculty-user-meta"><span class="faculty-avatar" aria-hidden="true"><%= firstName[0].toUpperCase() %></span><span class="faculty-user-copy"><strong><%= firstName %></strong><span>Parent portal</span></span></div><%- include('../partials/account-settings-link') %><form action="/logout" method="post" class="logout-form"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit"><span aria-hidden="true">↪</span> Log out</button></form></div></div></header>
+  <main class="role-main"><section class="role-heading"><p class="faculty-eyebrow">PARENT WORKSPACE</p><h1>Welcome, <%= firstName %>.</h1><p>This is your parent page. Linked student progress will appear here when available.</p></section></main>
+  <%- include('../partials/footer') %>
+  <script src="/assets/js/session-activity.js" defer></script>
+</body>
+</html>

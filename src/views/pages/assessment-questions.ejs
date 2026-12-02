@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <title><%= title %></title>
+  <link rel="icon" href="/assets/images/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/faculty.css">
+  <link rel="stylesheet" href="/assets/css/assessment-questions.css">
+  <link rel="stylesheet" href="/assets/css/app-responsive.css">
+  <script src="/assets/js/session-activity.js" defer></script>
+  <script src="/assets/js/assessment-questions.js" defer></script>
+</head>
+<body class="faculty-page questions-page" data-csrf-token="<%= csrfToken %>" data-assessment-id="<%= assessment.assessment_id %>">
+  <a class="skip-link" href="#main-content">Skip to questions</a>
+  <header class="faculty-topbar">
+    <div class="faculty-topbar-inner">
+      <a href="/faculty_page" class="faculty-brand app-image-brand" aria-label="Quick Quiz faculty home">
+        <img class="app-brand-logo" src="/assets/images/logo.png" alt="Quick Quiz">
+      </a>
+      <div class="faculty-user-area">
+        <div class="faculty-user-meta"><span class="faculty-avatar" aria-hidden="true"><%= (user.firstName[0] + user.lastName[0]).toUpperCase() %></span>
+          <span class="faculty-user-copy"><strong><%= user.firstName %> <%= user.lastName %></strong><span><%= user.email %> <span class="meta-divider">·</span> Faculty</span></span>
+        </div>
+        <%- include('../partials/faculty-nav-actions', { active: 'assessments' }) %>
+        <form action="/logout" method="post" class="logout-form"><input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button class="logout-button" type="submit"><span aria-hidden="true">↪</span> Log out</button></form>
+      </div>
+    </div>
+  </header>
+  <main class="faculty-main questions-main" id="main-content">
+    <a class="questions-back" href="/faculty/assessments">← Back to assessments</a>
+    <div class="questions-heading-row">
+      <div><p class="faculty-eyebrow">ASSESSMENT BUILDER</p><h1 id="assessment-title"><%= assessment.assessment_name %></h1><p class="faculty-lede">Add questions, group them into parts, and set points and answer keys.</p></div>
+      <div class="question-toolbar-actions">
+        <label class="shuffle-setting" for="shuffle-questions">
+          <input id="shuffle-questions" type="checkbox" role="switch">
+          <span class="shuffle-switch" aria-hidden="true"></span>
+          <span class="shuffle-copy"><strong>Shuffle question order</strong><small>Randomize question order for attempts</small></span>
+        </label>
+        <button class="btn btn-primary" id="add-section" type="button">＋ Add part</button>
+      </div>
+    </div>
+    <div class="questions-summary" id="questions-summary" aria-live="polite"></div>
+    <div id="questions-feedback" class="questions-feedback" role="status" aria-live="polite">Loading questions…</div>
+    <div class="question-sections" id="question-sections" aria-busy="true"></div>
+  </main>
+
+  <dialog class="assessment-dialog question-dialog" id="question-dialog" aria-labelledby="question-dialog-title">
+    <form class="assessment-form" id="question-form">
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">QUESTION DETAILS</p><h2 id="question-dialog-title">Add question</h2></div><button class="dialog-close" type="button" data-close-question aria-label="Close dialog">×</button></div>
+      <p class="dialog-description">Choose the question part, type, point value, and correct answer.</p>
+      <label class="form-label" for="question-section">Part</label><select class="form-control" id="question-section" required></select>
+      <label class="form-label" for="question-type">Question type</label>
+      <select class="form-control" id="question-type" required><option value="MULTIPLE_CHOICE">Multiple Choice</option><option value="TRUE_FALSE">True or False</option><option value="IDENTIFICATION">Identification</option></select>
+      <label class="form-label" for="question-text">Question</label><textarea class="form-control question-textarea" id="question-text" maxlength="5000" required placeholder="Write your question here…"></textarea>
+      <label class="form-label" for="question-points">Points for this item</label><input class="form-control" id="question-points" type="number" min="1" max="99999" step="1" value="1" required>
+      <div id="question-options-field"><label class="form-label" for="question-options">Answer choices <span class="optional-label">One per line</span></label><textarea class="form-control question-textarea choices-textarea" id="question-options" maxlength="5000" placeholder="Choice A&#10;Choice B&#10;Choice C&#10;Choice D"></textarea></div>
+      <div id="question-answer-field"><label class="form-label" for="question-answer">Answer key</label><select class="form-control" id="question-answer" required></select></div>
+      <p class="dialog-error" id="question-error" role="alert"></p>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-question>Cancel</button><button class="btn btn-primary" id="question-save" type="submit">Add question</button></div>
+    </form>
+  </dialog>
+  <dialog class="assessment-dialog section-dialog" id="section-dialog" aria-labelledby="section-dialog-title">
+    <form class="assessment-form" id="section-form">
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">PART DETAILS</p><h2 id="section-dialog-title">Add a part</h2></div><button class="dialog-close" type="button" data-close-section aria-label="Close dialog">×</button></div>
+      <p class="dialog-description">Group related questions under a part heading.</p>
+      <label class="form-label" for="section-title">Part name</label>
+      <input class="form-control" id="section-title" type="text" maxlength="120" required placeholder="e.g. Part I. Multiple Choice">
+      <label class="form-label" for="section-description">Part description <span class="optional-label">Optional</span></label>
+      <textarea class="form-control question-textarea section-description-input" id="section-description" maxlength="2000" placeholder="Add instructions or describe what this part covers."></textarea>
+      <p class="dialog-error" id="section-error" role="alert"></p>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-section>Cancel</button><button class="btn btn-primary" id="section-save" type="submit">Add part</button></div>
+    </form>
+  </dialog>
+  <dialog class="assessment-dialog confirmation-dialog" id="action-confirm-dialog" aria-labelledby="action-confirm-title">
+    <div class="assessment-form">
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">PLEASE CONFIRM</p><h2 id="action-confirm-title">Delete item?</h2></div><button class="dialog-close" type="button" data-close-confirm aria-label="Close dialog">×</button></div>
+      <p class="dialog-description" id="action-confirm-description"></p>
+      <p class="dialog-error" id="action-confirm-error" role="alert"></p>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-confirm>Cancel</button><button class="btn btn-danger" id="action-confirm-button" type="button">Delete</button></div>
+    </div>
+  </dialog>
+  <div class="faculty-toast" id="questions-toast" role="status" aria-live="polite"></div>
+  <%- include('../partials/footer') %>
+</body>
+</html>
