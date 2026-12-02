@@ -11,17 +11,12 @@ const { startAssessmentScheduler } = require('./services/assessment-scheduler');
 async function start() {
   const config = loadEnvironment();
   const logger = createLogger(config.LOG_LEVEL);
-  const pool = await createDatabasePool(config);
-  const { middleware: sessionMiddleware, store } = createSessionStore(config);
-  try {
-    await storeReady(store);
-  } catch (error) {
-    await pool.end();
-    throw error;
-  }
-  const stopAssessmentScheduler = await startAssessmentScheduler(pool, logger);
-  const app = createApp({ config, logger, pool, sessionMiddleware });
-  const server = http.createServer(app);
+  let appHandler = null;
+  const server = http.createServer((req, res) => {
+    if (appHandler) return appHandler(req, res);
+    res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '5' });
+    res.end('Application is starting');
+  });
   server.requestTimeout = 15000;
   server.headersTimeout = 20000;
   server.keepAliveTimeout = 5000;
@@ -29,6 +24,31 @@ async function start() {
     server.once('error', reject);
     server.listen(config.PORT, '0.0.0.0', resolve);
   });
+  logger.info({ port: config.PORT, environment: config.NODE_ENV }, 'Quick Quiz listener ready');
+
+  let pool;
+  let store;
+  let stopAssessmentScheduler = async () => {};
+  try {
+    pool = await createDatabasePool(config);
+    const sessionSetup = createSessionStore(config);
+    const sessionMiddleware = sessionSetup.middleware;
+    store = sessionSetup.store;
+    await storeReady(store);
+    appHandler = createApp({ config, logger, pool, sessionMiddleware });
+    startAssessmentScheduler(pool, logger)
+      .then((stop) => { stopAssessmentScheduler = stop; })
+      .catch((error) => logger.error({ err: error }, 'Assessment scheduler failed to start'));
+  } catch (error) {
+    server.close();
+    if (store) {
+      try { await closeStore(store); } catch (cleanupError) { logger.error({ err: cleanupError }, 'Could not close session store after startup failure'); }
+    }
+    if (pool) {
+      try { await pool.end(); } catch (cleanupError) { logger.error({ err: cleanupError }, 'Could not close database pool after startup failure'); }
+    }
+    throw error;
+  }
   logger.info({ port: config.PORT, environment: config.NODE_ENV }, 'Quick Quiz listening');
 
   let shuttingDown = false;
@@ -55,7 +75,5 @@ async function start() {
   return { server };
 }
 
-if (require.main === module) {
-  start().catch((err) => { console.error('Application startup failed:', err.message); process.exitCode = 1; });
-}
+start().catch((err) => { console.error('Application startup failed:', err.message); process.exitCode = 1; });
 module.exports = { start };
