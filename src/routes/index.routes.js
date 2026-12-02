@@ -4,7 +4,7 @@ const { requireAuth, requireRole, requireApiRole, requirePasswordChange, verifyC
 
 function createIndexRouter({ homeController, adminController, facultyController, loginController, userControllers, assessmentController, assessmentQuestionController, assessmentResultController, studentAssessmentController, studentAttemptController, studentResponseController, loginLimiter }) {
   const router = express.Router();
-  router.get('/', homeController);
+  router.get('/', loginController.show);
   router.get('/login', loginController.show);
   router.post('/login', loginLimiter, verifyCsrf, loginController.submit);
   router.get('/admin/login', loginController.adminShow);
