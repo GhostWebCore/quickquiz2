@@ -107,11 +107,12 @@ const USER_SORT_COLUMNS = Object.freeze({
 });
 
 function accountSearch(search) {
+  if (!search) return { sql: '1 = 1', params: [] };
   const like = `%${search}%`;
   return {
-    sql: `(? = '' OR CONCAT_WS(' ', firstName, middleName, lastName) LIKE ?
-      OR email LIKE ? OR COALESCE(studentId, '') LIKE ? OR role LIKE ?)`,
-    params: [search, like, like, like, like]
+    sql: `CONCAT_WS(' ', firstName, middleName, lastName) LIKE ?
+      OR email LIKE ? OR COALESCE(studentId, '') LIKE ? OR role LIKE ?`,
+    params: [like, like, like, like]
   };
 }
 
