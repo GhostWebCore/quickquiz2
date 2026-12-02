@@ -1,7 +1,9 @@
 'use strict';
 function errorHandler(logger, production) {
   return (err, req, res, _next) => {
-    logger.error({ err, requestId: req.id }, 'Request failed');
+    const errorCode = typeof err.code === 'string' ? err.code : 'UNSPECIFIED';
+    const errorMessage = typeof err.message === 'string' ? err.message : 'Unknown error';
+    logger.error({ err, requestId: req.id, errorCode, method: req.method, path: req.path }, `Request failed (${errorCode}): ${errorMessage}`);
     if (res.headersSent) return;
     if (err.code === 'ER_ROW_IS_REFERENCED_1' || err.code === 'ER_ROW_IS_REFERENCED_2') {
       const message = 'This record still has related records and cannot be deleted.';
