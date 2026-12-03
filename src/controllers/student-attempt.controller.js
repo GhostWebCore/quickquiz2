@@ -60,7 +60,7 @@ function createStudentAttemptController(pool) {
         const [rows] = await connection.execute(
           `SELECT a.assessment_id, a.assessment_name, a.assessment_type,
              a.assessment_status, a.assessment_shuffle_questions, a.assessment_timer,
-             e.enrollment_id,
+             e.enrollment_id, e.enrollment_status,
              CASE WHEN a.assessment_status = 'PUBLISHED'
                AND TIMESTAMP(a.assessment_date, COALESCE(a.assessment_time_start, '00:00:00')) <= CURRENT_TIMESTAMP
                AND CURRENT_DATE <= a.assessment_end_date
@@ -80,14 +80,15 @@ function createStudentAttemptController(pool) {
         let [attemptRows] = await connection.execute(
           `SELECT attempt_id, attempt_status,
              CASE WHEN deadline_at IS NULL THEN NULL ELSE GREATEST(0, TIMESTAMPDIFF(SECOND, CURRENT_TIMESTAMP, deadline_at)) END AS remaining_seconds
-           FROM tbl_student_assessment_attempts WHERE enrollment_id = ? FOR UPDATE`,
+           FROM tbl_student_assessment_attempts WHERE enrollment_id = ? ORDER BY attempt_id DESC LIMIT 1 FOR UPDATE`,
           [enrollment.enrollment_id]
         );
         let attempt = attemptRows[0];
-        if (attempt && attempt.attempt_status !== 'IN_PROGRESS') {
+        if (attempt && attempt.attempt_status !== 'IN_PROGRESS' && enrollment.enrollment_status !== 'ENROLLED') {
           await connection.commit();
           return res.json({ submitted: true, attempt_status: attempt.attempt_status });
         }
+        if (attempt && attempt.attempt_status !== 'IN_PROGRESS') attempt = null;
         if (attempt && ((attempt.remaining_seconds !== null && attempt.remaining_seconds <= 0) || !enrollment.is_available)) {
           const [totals] = await connection.execute(
             `SELECT COALESCE(SUM(q.question_points), 0) AS score_possible

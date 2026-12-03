@@ -36,7 +36,10 @@ function createAssessmentResultController(pool) {
          END AS result_status
        FROM tbl_student_assessment_enrollments e
        JOIN tbl_users u ON u.user_id = e.student_id
-       LEFT JOIN tbl_student_assessment_attempts a ON a.enrollment_id = e.enrollment_id
+       LEFT JOIN tbl_student_assessment_attempts a ON a.attempt_id = (
+         SELECT latest.attempt_id FROM tbl_student_assessment_attempts latest
+         WHERE latest.enrollment_id = e.enrollment_id ORDER BY latest.attempt_id DESC LIMIT 1
+       )
        LEFT JOIN (
          SELECT attempt_id, COUNT(*) AS blur_count
          FROM tbl_student_attempt_events
@@ -95,7 +98,8 @@ function createAssessmentResultController(pool) {
       score_earned: row.result_status === 'COMPLETED' ? Number(row.score_earned || 0) : null,
       score_possible: row.result_status === 'COMPLETED' ? Number(row.score_possible || 0) : null,
       results_released: Boolean(row.results_released_at),
-      blur_count: Number(row.blur_count) || 0
+      blur_count: Number(row.blur_count) || 0,
+      retake_allowed: row.result_status !== 'ONGOING' && row.enrollment_status === 'ENROLLED'
     }));
   }
 
@@ -150,6 +154,26 @@ function createAssessmentResultController(pool) {
           return res.status(409).json({ error: 'Only submitted assessments can be returned to students.' });
         }
         res.json({ released: true });
+      } catch (error) { next(error); }
+    },
+    allowRetake: async (req, res, next) => {
+      try {
+        const assessmentId = parseId(req.params.id);
+        const attemptId = parseId(req.params.attemptId);
+        if (!assessmentId || !attemptId) return res.status(400).json({ error: 'Invalid assessment or attempt.' });
+        const [result] = await pool.execute(
+          `UPDATE tbl_student_assessment_enrollments e
+           JOIN tbl_student_assessment_attempts a ON a.enrollment_id = e.enrollment_id
+           JOIN tbl_assessments x ON x.assessment_id = e.assessment_id
+           SET e.enrollment_status = 'ENROLLED'
+           WHERE a.attempt_id = ? AND x.assessment_id = ? AND x.assessment_created_by = ?
+             AND a.attempt_status IN ('COMPLETED', 'TIMED_OUT')
+             AND a.attempt_id = (SELECT MAX(latest.attempt_id) FROM tbl_student_assessment_attempts latest WHERE latest.enrollment_id = e.enrollment_id)
+             AND e.enrollment_status = 'COMPLETED'`,
+          [attemptId, assessmentId, req.session.user.id]
+        );
+        if (!result.affectedRows) return res.status(409).json({ error: 'Only the latest completed attempt can be returned for a retake.' });
+        res.json({ retake_allowed: true });
       } catch (error) { next(error); }
     }
   };

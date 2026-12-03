@@ -59,7 +59,10 @@ function createStudentAssessmentController(pool) {
           CONCAT_WS(' ', f.user_firstname, NULLIF(f.user_middlename, ''), f.user_lastname) AS faculty_name
           FROM tbl_student_assessment_enrollments e
           JOIN tbl_assessments a ON a.assessment_id = e.assessment_id
-          LEFT JOIN tbl_student_assessment_attempts at ON at.enrollment_id = e.enrollment_id
+          LEFT JOIN tbl_student_assessment_attempts at ON at.attempt_id = (
+            SELECT latest.attempt_id FROM tbl_student_assessment_attempts latest
+            WHERE latest.enrollment_id = e.enrollment_id ORDER BY latest.attempt_id DESC LIMIT 1
+          )
           LEFT JOIN tbl_users f ON f.user_id = a.assessment_created_by
           WHERE e.student_id = ?`;
         const params = [req.session.user.id];

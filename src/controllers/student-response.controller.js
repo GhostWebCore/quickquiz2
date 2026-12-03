@@ -23,7 +23,9 @@ function createStudentResponseController(pool) {
            JOIN tbl_student_assessment_enrollments e ON e.enrollment_id = a.enrollment_id
            JOIN tbl_assessments x ON x.assessment_id = e.assessment_id
            WHERE x.assessment_id = ? AND e.student_id = ?
-             AND a.attempt_status IN ('COMPLETED', 'TIMED_OUT')`,
+             AND a.attempt_status IN ('COMPLETED', 'TIMED_OUT')
+             AND a.attempt_id = (SELECT MAX(latest.attempt_id) FROM tbl_student_assessment_attempts latest WHERE latest.enrollment_id = e.enrollment_id)
+           ORDER BY a.attempt_id DESC LIMIT 1`,
           [assessmentId, req.session.user.id]
         );
         const attempt = attemptRows[0];
@@ -71,7 +73,9 @@ function createStudentResponseController(pool) {
            JOIN tbl_assessments x ON x.assessment_id = e.assessment_id
            WHERE x.assessment_id = ? AND e.student_id = ?
              AND a.attempt_status IN ('COMPLETED', 'TIMED_OUT')
-             AND a.results_released_at IS NOT NULL`,
+             AND a.attempt_id = (SELECT MAX(latest.attempt_id) FROM tbl_student_assessment_attempts latest WHERE latest.enrollment_id = e.enrollment_id)
+             AND a.results_released_at IS NOT NULL
+           ORDER BY a.attempt_id DESC LIMIT 1`,
           [assessmentId, req.session.user.id]
         );
         const attempt = attemptRows[0];

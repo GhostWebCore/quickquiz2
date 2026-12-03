@@ -7,10 +7,13 @@
   const search = document.getElementById('student-search');
   const refreshButton = document.getElementById('results-refresh');
   const exportButton = document.getElementById('results-export');
+  const retakeDialog = document.getElementById('retake-confirm-dialog');
+  const confirmRetakeButton = document.getElementById('confirm-allow-retake');
   const updated = document.getElementById('results-updated');
   let students = [];
   let assessment = null;
   let timer;
+  let pendingRetakeButton = null;
 
   function addCell(row, text, className = '') {
     const cell = document.createElement('td');
@@ -57,13 +60,22 @@
       addCell(row, String(student.blur_count), 'blur-count');
       const actionCell = document.createElement('td');
       if (student.status === 'COMPLETED') {
-        const action = document.createElement('button');
-        action.type = 'button';
-        action.className = 'result-return-button';
-        action.dataset.attemptId = String(student.attempt_id);
-        action.disabled = student.results_released;
-        action.textContent = student.results_released ? 'Returned' : 'Return results';
-        actionCell.append(action);
+        const releaseButton = document.createElement('button');
+        releaseButton.type = 'button';
+        releaseButton.className = 'result-return-button';
+        releaseButton.dataset.attemptId = String(student.attempt_id);
+        releaseButton.dataset.action = 'return-results';
+        releaseButton.disabled = student.results_released;
+        releaseButton.textContent = student.results_released ? 'Results returned' : 'Return results';
+        actionCell.append(releaseButton);
+        const retakeButton = document.createElement('button');
+        retakeButton.type = 'button';
+        retakeButton.className = 'result-return-button';
+        retakeButton.dataset.attemptId = String(student.attempt_id);
+        retakeButton.dataset.action = 'allow-retake';
+        retakeButton.disabled = student.retake_allowed;
+        retakeButton.textContent = student.retake_allowed ? 'Retake allowed' : 'Allow retake';
+        actionCell.append(retakeButton);
       } else {
         actionCell.textContent = '—';
       }
@@ -219,6 +231,30 @@
     }
   }
 
+  async function allowRetake(button) {
+    button.disabled = true;
+    button.textContent = 'Allowing...';
+    try {
+      const response = await fetch(`/api/assessments/${encodeURIComponent(assessmentId)}/attempts/${encodeURIComponent(button.dataset.attemptId)}/allow-retake`, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: '{}', cache: 'no-store'
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not allow a retake.');
+      const student = students.find((item) => String(item.attempt_id) === button.dataset.attemptId);
+      if (student) student.retake_allowed = true;
+      render();
+      feedback.classList.remove('is-error');
+      feedback.textContent = 'Retake allowed. The student can take this assessment again while it is open.';
+    } catch (error) {
+      feedback.textContent = error.message || 'Could not allow a retake.';
+      feedback.classList.add('is-error');
+      button.disabled = false;
+      button.textContent = 'Allow retake';
+    }
+  }
+
   async function loadResults() {
     refreshButton.disabled = true;
     try {
@@ -252,8 +288,21 @@
   search.addEventListener('input', render);
   tbody.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-attempt-id]');
-    if (button && !button.disabled) returnResult(button);
+    if (!button || button.disabled) return;
+    if (button.dataset.action === 'allow-retake') {
+      pendingRetakeButton = button;
+      retakeDialog.showModal();
+    }
+    else returnResult(button);
   });
+  confirmRetakeButton.addEventListener('click', () => {
+    const button = pendingRetakeButton;
+    pendingRetakeButton = null;
+    retakeDialog.close();
+    if (button && !button.disabled) allowRetake(button);
+  });
+  document.querySelectorAll('[data-close-retake-confirm]').forEach((button) => button.addEventListener('click', () => retakeDialog.close()));
+  retakeDialog.addEventListener('close', () => { pendingRetakeButton = null; });
   refreshButton.addEventListener('click', loadResults);
   exportButton.addEventListener('click', exportResults);
   loadResults();

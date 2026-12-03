@@ -52,10 +52,17 @@
       <div class="assessment-toolbar results-toolbar"><div class="assessment-list-heading"><h2 id="results-table-title">Enrolled students</h2><span class="assessment-count" id="results-updated"></span></div><label class="assessment-search results-search"><span class="sr-only">Search students</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="student-search" type="search" maxlength="200" placeholder="Search students..." autocomplete="off"></label></div>
       <p class="results-feedback" id="results-feedback" role="status" aria-live="polite">Loading student results…</p>
       <div class="results-table-wrap">
-        <table class="results-table"><thead><tr><th scope="col">Student</th><th scope="col">Email</th><th scope="col">Enrolled</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Window blur count</th><th scope="col">Return</th></tr></thead><tbody id="results-rows"></tbody></table>
+        <table class="results-table"><thead><tr><th scope="col">Student</th><th scope="col">Email</th><th scope="col">Enrolled</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Window blur count</th><th scope="col">Actions</th></tr></thead><tbody id="results-rows"></tbody></table>
       </div>
     </section>
   </main>
+  <dialog class="assessment-dialog confirmation-dialog" id="retake-confirm-dialog" aria-labelledby="retake-confirm-title">
+    <div class="assessment-form">
+      <div class="dialog-heading"><div><p class="faculty-eyebrow">PLEASE CONFIRM</p><h2 id="retake-confirm-title">Allow another attempt?</h2></div><button class="dialog-close" type="button" data-close-retake-confirm aria-label="Close dialog">×</button></div>
+      <p class="dialog-description" id="retake-confirm-description">The student will be able to take this assessment again while it is open. Their previous attempt will remain in the results history.</p>
+      <div class="dialog-actions"><button class="btn btn-ghost" type="button" data-close-retake-confirm>Cancel</button><button class="btn btn-primary" id="confirm-allow-retake" type="button">Allow retake</button></div>
+    </div>
+  </dialog>
   <%- include('../partials/footer') %>
 </body>
 </html>

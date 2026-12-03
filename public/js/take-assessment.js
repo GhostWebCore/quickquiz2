@@ -108,6 +108,8 @@
     progressFill.style.width = `${percent}%`;
     previousButton.disabled = currentIndex === 0 || submissionStarted;
     nextButton.disabled = currentIndex === questions.length - 1 || submissionStarted;
+    nextButton.hidden = currentIndex === questions.length - 1;
+    submitButton.hidden = currentIndex !== questions.length - 1;
     document.getElementById('take-submit-description').textContent = `You have answered ${questions.filter((item) => item.answer.trim()).length} of ${questions.length} questions. You can’t change your answers after submitting.`;
   }
 

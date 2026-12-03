@@ -46,6 +46,7 @@ function createIndexRouter({ homeController, adminController, facultyController,
   router.get('/api/assessments', requireApiRole('faculty'), assessmentController.list);
   router.get('/api/assessments/:id/results', requireApiRole('faculty'), assessmentResultController.list);
   router.post('/api/assessments/:id/attempts/:attemptId/return', requireApiRole('faculty'), verifyCsrf, assessmentResultController.returnToStudent);
+  router.post('/api/assessments/:id/attempts/:attemptId/allow-retake', requireApiRole('faculty'), verifyCsrf, assessmentResultController.allowRetake);
   router.post('/api/assessments', requireApiRole('faculty'), verifyCsrf, assessmentController.create);
   router.put('/api/assessments/:id', requireApiRole('faculty'), verifyCsrf, assessmentController.update);
   router.delete('/api/assessments/:id', requireApiRole('faculty'), verifyCsrf, assessmentController.remove);
